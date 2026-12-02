@@ -171,6 +171,7 @@ h1{font:800 clamp(28px,4.6vw,42px)/1 Archivo,system-ui,sans-serif;margin:0;lette
 .stx{flex:1}.sact{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.sact .btn{min-height:40px;font-size:14px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8a7560;margin-right:5px;vertical-align:1px}.dot.on{background:#6fd39a;box-shadow:0 0 8px #6fd39a}
 .wide{width:100%;margin-top:4px}
+.txt{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(255,228,196,.2);background:rgba(0,0,0,.3);color:var(--ink);font:600 16px Inter,sans-serif;padding:0 12px}
 .joinrow{display:flex;gap:8px}.joinrow input{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,228,196,.2);background:rgba(0,0,0,.3);color:var(--ink);font:700 18px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:0 12px}
 .og{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid rgba(255,228,196,.08)}.og .gi{flex:1}.og .btn{min-height:40px;font-size:14px}
 .note b{color:var(--ink)}
@@ -274,15 +275,16 @@ h1{font:800 clamp(28px,4.6vw,42px)/1 Archivo,system-ui,sans-serif;margin:0;lette
   <div class="ph"><h2 id="onlT">Online spielen</h2><button class="x" id="onlClose" aria-label="Online schließen">✕</button></div>
   <p class="lead" id="onlInfo">Verbinde …</p>
   <div id="onlBody" hidden>
+   <div class="fld" id="nameFld" hidden><span>Dein Name</span><input id="onlName" class="txt" maxlength="20" autocomplete="nickname" placeholder="z. B. Lion"></div>
    <p class="sec">Neue Partie erstellen</p>
    <div class="fld"><span>Deine Farbe</span><div class="seg oseg" id="oCol" data-v="r"><button data-v="w">Weiß</button><button data-v="b">Schwarz</button><button data-v="r" aria-pressed="true">Zufall</button></div></div>
    <div class="fld"><span>Bedenkzeit</span><div class="seg oseg" id="oTc" data-v="10"><button data-v="0">Ohne</button><button data-v="3+2">3+2</button><button data-v="5">5 min</button><button data-v="10" aria-pressed="true">10 min</button><button data-v="15+10">15+10</button></div></div>
    <button class="btn pri wide" id="onlCreate">Partie erstellen</button>
    <p class="sec">Mit Code beitreten</p>
    <div class="joinrow"><input id="onlCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7Q2P" aria-label="Code"><button class="btn" id="onlJoin">Beitreten</button></div>
-   <p class="sec">Offene Partien</p><div id="onlOpen"></div>
+   <div id="onlLobby"><p class="sec">Offene Partien</p><div id="onlOpen"></div></div>
    <p class="sec">Deine Online-Partien</p><div id="onlMine"></div>
-   <p class="note">So klappt’s: Teile diese App über den Teilen-Knopf von Claude mit deinem Freund und lade ihn per E-Mail als <b>Bearbeiter</b> ein – nur dann darf er Züge machen. Danach öffnet er die App, tippt auf Menü → Online gegen Freunde und tritt deiner Partie bei.</p>
+   <p class="note" id="onlHow">So klappt’s: Teile diese App über den Teilen-Knopf von Claude mit deinem Freund und lade ihn per E-Mail als <b>Bearbeiter</b> ein – nur dann darf er Züge machen. Danach öffnet er die App, tippt auf Menü → Online gegen Freunde und tritt deiner Partie bei.</p>
   </div>
  </div>
 </div>
@@ -1175,7 +1177,7 @@ function openSheet(id){for(const x of['menu','progPanel','onlSheet'])if(x!==id)$
 function closeSheet(id){$(id).hidden=true;}
 function renderMenu(){
  const open=allPz().filter(p=>!PZ.solved[p.id]).length;$('mPzSub').textContent=`${open} offen · ${PZ.list.length} aus deinen Partien`;
- $('mPrSub').textContent=`Elo ${ARC.elo} · ${ARC.games.length} Partien`;$('mOn').hidden=!(window.claude&&window.claude.use);
+ $('mPrSub').textContent=`Elo ${ARC.elo} · ${ARC.games.length} Partien`;
  $('optSnd').setAttribute('aria-pressed',String(cfg.sound));$('optThr').setAttribute('aria-pressed',String(cfg.threats));engineUI();}
 
 
@@ -1191,7 +1193,7 @@ function names(ids){ids=ids.filter(x=>x&&!(x in NAMES));if(!ids.length||!USR)ret
 function initOnline(){
  if(onlInit)return onlInit;
  onlInit=(async()=>{
-  const C=window.claude;if(!C||!C.use){onlNote='Online-Spielen geht nur in der App auf claude.ai.';return false;}
+  const C=window.claude;if(!C||!C.use)return await initP2P();
   try{[DB,USR,ROOM]=await Promise.all([C.use('db'),C.use('user'),C.use('room')]);}catch(e){}
   if(!DB||!USR){onlNote='Online-Spielen ist hier nicht verfügbar. Du musst bei Claude angemeldet sein.';return false;}
   try{ME=await USR.id();}catch(e){}
@@ -1203,9 +1205,10 @@ function initOnline(){
  return onlInit;}
 function onlErr(e){const c=e&&e.code;onlNote=c==='invalid_argument'?'Du hast hier keine Schreibrechte. Der Besitzer der App muss dich als Bearbeiter einladen.':c==='quota_exceeded'?'Der Speicher der App ist voll.':'Verbindungsproblem – versuch es gleich noch einmal.';renderOnl();toastMsg(onlNote);}
 function toastMsg(t){const el=$('toast');el.style.setProperty('--c','#c9a46a');el.dataset.i='';el.innerHTML=`<b>i</b><span>${esc(t)}</span>`;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),4500);}
-function onlWrite(patch){if(!onl||!DB)return;const ref=DB.doc('games/'+onl.code);wq=wq.then(()=>ref.update(Object.assign({upd:Date.now()},patch))).catch(onlErr);}
+function onlWrite(patch){if(!onl)return;if(isP2P()){if(!P2P.doc)return;patch=Object.assign({},patch,{upd:Date.now()});Object.assign(P2P.doc,patch);if(P2P.conn&&P2P.conn.open){try{P2P.conn.send({t:'patch',patch});}catch(e){}}saveP2P();return;}if(!DB)return;const ref=DB.doc('games/'+onl.code);wq=wq.then(()=>ref.update(Object.assign({upd:Date.now()},patch))).catch(onlErr);}
 const CODEC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 async function onlCreate(){
+ if(isP2P()){const col=$('oCol').dataset.v;return p2pCreate(col==='r'?(Math.random()<.5?'w':'b'):col,$('oTc').dataset.v);}
  if(!(await initOnline()))return renderOnl();
  const col=$('oCol').dataset.v,c=col==='r'?(Math.random()<.5?'w':'b'):col,tc=$('oTc').dataset.v;
  let code='';for(let i=0;i<5;i++)code+=CODEC[Math.floor(Math.random()*CODEC.length)];
@@ -1216,6 +1219,7 @@ async function onlCreate(){
 async function onlJoin(code){
  if(!(await initOnline()))return renderOnl();
  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(!code){onlNote='Gib den Code deines Freundes ein.';return renderOnl();}
+ if(isP2P())return p2pJoin(code);
  const ref=DB.doc('games/'+code);
  try{const L=await ref.acquire({holder:ME,ttlMs:4000});const s=await ref.get();
   if(!s.exists){onlNote=`Keine Partie mit dem Code ${code} gefunden.`;return renderOnl();}
@@ -1226,14 +1230,15 @@ async function onlJoin(code){
   const c=d.w?'b':'w';await ref.update({[c]:ME,pl:[d.by,ME],open:false,upd:Date.now()});
   enterOnline(code,c,d.tc);}catch(e){onlErr(e);}}
 let unsubGame=null,gameRoom=null;
-function leaveOnline(){if(unsubGame){unsubGame();unsubGame=null;}if(gameRoom){gameRoom.leave().catch(()=>{});gameRoom=null;}onl=null;oppOnline=false;}
+function leaveOnline(keep){if(isP2P()&&P2P.code&&P2P.code!==keep)p2pReset();if(unsubGame){unsubGame();unsubGame=null;}if(gameRoom){gameRoom.leave().catch(()=>{});gameRoom=null;}onl=null;oppOnline=false;}
 function enterOnline(code,color,tc){
  if(arch){arch=null;const b=liveBak;liveBak=null;if(b){S=b.S;M=b.M;}}pz=null;
  if(!(cfg.mode==='online'&&cfg.onl===code)){if(M.length&&!flag&&cfg.mode!=='online')archiveGame();curGameId=null;S=[startState()];M=[];}
- leaveOnline();closeSheet('onlSheet');closeSheet('menu');
+ leaveOnline(code);closeSheet('onlSheet');closeSheet('menu');
  cfg.mode='online';cfg.human=color;cfg.tc=tc||'0';cfg.onl=code;sel=-1;hint=null;tok++;pend=null;endOff=false;endReady=false;vi=-1;toastI=M.length-1;clearTimeout(endTimer);flag=null;clkReset();
  onl={code,opp:null,res:'',why:'',draw:'',fx:false,d:null,first:true};
  rebuild(true);setView(color);render();save();
+ if(isP2P()){setTimeout(applyDoc,0);return;}
  unsubGame=DB.doc('games/'+code).onSnapshot(onlSnap,e=>{if(e&&e.code!=='unavailable')onlErr(e);});
  if(ROOM&&ROOM.join){ROOM.join('chess-'+code.toLowerCase()).then(r=>{gameRoom=r;r.presence({c:color}).catch(()=>{});
   r.onPeers(ch=>{const was=oppOnline;oppOnline=ch.peers.some(p=>!p.isMe&&p.presence&&p.presence.c&&p.presence.c!==cfg.human);if(was!==oppOnline)render();},()=>{});}).catch(()=>{});}}
@@ -1277,15 +1282,85 @@ function onlStatus(r){
  return[ck+(cur().turn===cfg.human?'Du bist am Zug':`${oppName()} ist am Zug`),onl.draw===cfg.human?'Du hast Remis angeboten · '+sub2:sub2,''];}
 function renderOnl(){
  const P=$('onlSheet');if(!P||P.hidden)return;
- const ok=!!(DB&&ME);$('onlInfo').textContent=onlNote||(ok?(CANW===false?'Du kannst hier nur zuschauen. Zum Mitspielen muss dich der Besitzer der App als Bearbeiter einladen.':'Erstelle eine Partie und gib deinem Freund den Code – oder tritt einer offenen Partie bei.'):'Verbinde …');
+ const ok=!!(ME&&(DB||isP2P()));$('onlLobby').hidden=isP2P();$('nameFld').hidden=!isP2P();if(isP2P()&&document.activeElement!==$('onlName'))$('onlName').value=myName;
+ $('onlHow').innerHTML=isP2P()?'So klappt’s: Erstelle eine Partie und tippe auf <b>Einladen</b> – dein Freund öffnet den Link oder gibt den Code ein. Ihr müsst beide gleichzeitig in der App sein, die Verbindung läuft direkt zwischen euren Geräten.':'So klappt’s: Teile diese App über den Teilen-Knopf von Claude mit deinem Freund und lade ihn per E-Mail als <b>Bearbeiter</b> ein – nur dann darf er Züge machen. Danach öffnet er die App, tippt auf Menü → Online gegen Freunde und tritt deiner Partie bei.';
+ $('onlInfo').textContent=onlNote||(ok?(isP2P()?'Erstelle eine Partie und lade deinen Freund ein – oder gib seinen Code ein.':CANW===false?'Du kannst hier nur zuschauen. Zum Mitspielen muss dich der Besitzer der App als Bearbeiter einladen.':'Erstelle eine Partie und gib deinem Freund den Code – oder tritt einer offenen Partie bei.'):'Verbinde …');
  $('onlBody').hidden=!ok;if(!ok)return;
  const row=(g,act,lab)=>{const c=g.w===ME?'w':g.b===ME?'b':null,opp=c==='w'?g.b:c==='b'?g.w:g.by,tcN=g.tc&&g.tc!=='0'?g.tc.replace(/^(\d+)$/,'$1 min'):'ohne Uhr';
   const st=g.res?(g.res==='½'?'Remis':((g.res==='1-0')===(c==='w')?'Gewonnen':'Verloren')):(!g.w||!g.b)?'wartet':((Array.isArray(g.mv)?g.mv.length:0)%2===0)===(c==='w')?'du bist dran':'Gegner ist dran';
   return `<div class="og"><span class="gi"><b>${esc(opp?(NAMES[opp]||'…'):'Noch kein Gegner')}</b><small>Code ${esc(g.code)} · ${esc(tcN)}${c?' · du spielst '+(c==='w'?'Weiß':'Schwarz'):(' · du spielst '+(g.w?'Schwarz':'Weiß'))} · ${esc(st)}</small></span><button class="btn${act==='join'?' pri':''}" data-${act}="${esc(g.code)}">${lab}</button></div>`;};
  const open=OPEN.filter(g=>g.by!==ME&&!(g.w&&g.b));
  $('onlOpen').innerHTML=open.length?open.map(g=>row(g,'join','Beitreten')).join(''):'<p class="lead">Gerade keine offenen Partien.</p>';
- const mine=MINE.filter(g=>!g.res).concat(MINE.filter(g=>g.res).slice(0,5));
+ let mine=MINE.filter(g=>!g.res).concat(MINE.filter(g=>g.res).slice(0,5));
+ if(isP2P()){const st=loadP2P();mine=st&&st.doc&&!st.doc.res&&(st.doc.w===ME||st.doc.b===ME)?[st.doc]:[];}
  $('onlMine').innerHTML=mine.length?mine.map(g=>row(g,'resume',g.res?'Ansehen':'Fortsetzen')).join(''):'<p class="lead">Noch keine Online-Partien.</p>';}
+
+
+/* ---------- Online direkt von Handy zu Handy (PeerJS, für die Web-App ohne Claude) ---------- */
+const P2P={peer:null,conn:null,doc:null,host:false,code:null,tries:0,rt:0,ct:0};
+const isP2P=()=>!(window.claude&&window.claude.use);
+let myName='';try{myName=localStorage.getItem('schach3d-name')||'';}catch(e){}
+function devId(){let d='';try{d=localStorage.getItem('schach3d-dev')||'';if(!d){d='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('schach3d-dev',d);}}catch(e){d='d'+Math.random().toString(36).slice(2,10);}return d;}
+function loadPeerLib(){if(window.Peer)return Promise.resolve(true);if(loadPeerLib.p)return loadPeerLib.p;
+ loadPeerLib.p=new Promise(res=>{const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>res(!!window.Peer);s.onerror=()=>{loadPeerLib.p=null;res(false);};document.head.appendChild(s);});return loadPeerLib.p;}
+const pid=c=>'schach3d-'+c.toLowerCase();
+async function initP2P(){ME=devId();const ok=await loadPeerLib();if(!ok){onlNote='Die Verbindungs-Bibliothek ließ sich nicht laden – bist du online?';return false;}CANW=true;return true;}
+function loadP2P(){try{return JSON.parse(localStorage.getItem('schach3d-p2p')||'null');}catch(e){return null;}}
+function saveP2P(){if(!P2P.code||!P2P.doc)return;try{localStorage.setItem('schach3d-p2p',JSON.stringify({code:P2P.code,host:P2P.host,doc:P2P.doc}));}catch(e){}}
+function setOpp(v){if(oppOnline!==v){oppOnline=v;if(onl){if(v&&!P2P.first){toastMsg(P2P.host?'Dein Gegner ist verbunden.':'Verbunden!');}if(!v&&onl.opp&&!onl.res)toastMsg('Verbindung zum Gegner unterbrochen …');}render();}P2P.first=false;}
+function p2pReset(){clearTimeout(P2P.rt);clearTimeout(P2P.ct);try{P2P.conn&&P2P.conn.close();}catch(e){}try{P2P.peer&&P2P.peer.destroy();}catch(e){}Object.assign(P2P,{peer:null,conn:null,doc:null,host:false,code:null,tries:0});oppOnline=false;}
+function applyDoc(){const d=P2P.doc;if(!d)return;if(d.names)for(const k in d.names)NAMES[k]=String(d.names[k]).slice(0,24)||'Gast';
+ if(onl&&onl.code===P2P.code)onlSnap({exists:true,data:()=>JSON.parse(JSON.stringify(d)),metadata:{fromCache:false}});saveP2P();}
+function wire(conn){
+ conn.on('data',m=>{if(!m||typeof m!=='object')return;if(conn===P2P.conn||P2P.host)P2P.last=Date.now();if(m.t==='ping')return;
+  if(P2P.host&&m.t==='hello'){const d=P2P.doc,id=String(m.id||'');if(!id)return;
+   if(d.w!==id&&d.b!==id){if(d.w&&d.b){try{conn.send({t:'full'});}catch(e){}setTimeout(()=>conn.close(),300);return;}const s=d.w?'b':'w';d[s]=id;d.pl=[d.by,id];d.open=false;}
+   d.names=Object.assign({},d.names,{[id]:String(m.name||'Gast').slice(0,24)});
+   if(P2P.conn&&P2P.conn!==conn){const o=P2P.conn;P2P.conn=null;try{o.close();}catch(e){}}P2P.conn=conn;P2P.last=Date.now();try{conn.send({t:'doc',doc:d});}catch(e){}setOpp(true);applyDoc();}
+  else if(m.t==='doc'&&!P2P.host){const first=!onl||onl.code!==P2P.code;P2P.doc=m.doc;clearTimeout(P2P.ct);
+   const my=m.doc.w===ME?'w':m.doc.b===ME?'b':null;if(!my)return;if(first)enterOnline(P2P.code,my,m.doc.tc);setOpp(true);applyDoc();}
+  else if(m.t==='patch'&&P2P.doc&&m.patch&&typeof m.patch==='object'){const p={};for(const k of['mv','clk','ts','res','why','draw','upd'])if(k in m.patch)p[k]=m.patch[k];Object.assign(P2P.doc,p);applyDoc();}
+  else if(m.t==='full'){onlNote='Diese Partie ist schon voll.';renderOnl();toastMsg(onlNote);}});
+ conn.on('close',()=>{if(P2P.conn===conn){P2P.conn=null;setOpp(false);if(!P2P.host&&P2P.code)retryJoin();}});
+ conn.on('error',()=>{});}
+function startHost(code,resume){
+ const peer=new Peer(pid(code));P2P.peer=peer;P2P.host=true;P2P.code=code;
+ peer.on('open',()=>{P2P.tries=0;const d=P2P.doc;if(!onl||onl.code!==code)enterOnline(code,d.w===ME?'w':'b',d.tc);saveP2P();render();});
+ peer.on('connection',conn=>{wire(conn);});
+ peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){}});
+ peer.on('error',e=>{const t=e&&e.type;
+  if(t==='unavailable-id'){try{peer.destroy();}catch(_){}if(resume&&P2P.tries++<20){P2P.rt=setTimeout(()=>startHost(code,true),3000);}else if(!resume){let c2='';for(let i=0;i<5;i++)c2+=CODEC[Math.floor(Math.random()*CODEC.length)];P2P.doc.code=c2;startHost(c2,false);}}
+  else if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'){toastMsg('Keine Verbindung zum Vermittlungsserver – bist du online?');}});}
+function retryJoin(ms){clearTimeout(P2P.rt);if(!P2P.code||P2P.host)return;P2P.rt=setTimeout(()=>{if(!P2P.peer||P2P.peer.destroyed||(P2P.conn&&P2P.conn.open))return;if(P2P.peer.disconnected){try{P2P.peer.reconnect();}catch(e){}}connectGuest();},ms==null?4000:ms);}
+setInterval(()=>{const c=P2P.conn;if(!c||!c.open)return;try{c.send({t:'ping'});}catch(e){}
+ if(Date.now()-(P2P.last||0)>15000){P2P.conn=null;try{c.close();}catch(e){}setOpp(false);if(!P2P.host)retryJoin(500);}},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!P2P.peer)return;
+ if(P2P.peer.disconnected){try{P2P.peer.reconnect();}catch(e){}}if(!P2P.host&&!(P2P.conn&&P2P.conn.open))retryJoin(300);});
+addEventListener('hashchange',()=>{if(isP2P()&&/^#[A-Za-z0-9]{5}$/.test(location.hash)){const jc=location.hash.slice(1).toUpperCase();try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}openSheet('onlSheet');$('onlCode').value=jc;onlJoin(jc);}});
+function connectGuest(){
+ const conn=P2P.peer.connect(pid(P2P.code),{reliable:true});wire(conn);
+ conn.on('open',()=>{P2P.conn=conn;P2P.last=Date.now();try{conn.send({t:'hello',id:ME,name:myName||'Gast'});}catch(e){}});
+ clearTimeout(P2P.ct);P2P.ct=setTimeout(()=>{if(!(P2P.conn&&P2P.conn.open)){if(!onl||onl.code!==P2P.code){onlNote=`Partie ${P2P.code} nicht erreichbar – ist dein Freund gerade in der App?`;renderOnl();}else retryJoin();}},12000);}
+function startGuest(code){
+ const peer=new Peer();P2P.peer=peer;P2P.host=false;P2P.code=code;
+ peer.on('open',()=>connectGuest());
+ peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){}});
+ peer.on('error',e=>{const t=e&&e.type;if(t==='peer-unavailable'){if(!onl||onl.code!==code){clearTimeout(P2P.ct);onlNote=`Keine offene Partie mit dem Code ${code} – ist dein Freund gerade in der App?`;renderOnl();}else retryJoin();}
+  else if(t==='network'||t==='server-error'||t==='socket-error'){toastMsg('Keine Verbindung zum Vermittlungsserver – bist du online?');}});}
+async function p2pCreate(color,tc){
+ if(!(await initOnline()))return renderOnl();p2pReset();
+ let code='';for(let i=0;i<5;i++)code+=CODEC[Math.floor(Math.random()*CODEC.length)];
+ const d={code,by:ME,created:Date.now(),upd:Date.now(),w:color==='w'?ME:null,b:color==='b'?ME:null,pl:[ME],open:true,tc,mv:[],clk:null,ts:0,res:'',why:'',draw:'',names:{[ME]:myName||'Gastgeber'}};
+ const t=TC[tc];if(t)d.clk={w:t[0]*60000,b:t[0]*60000};P2P.doc=d;onlNote='Partie wird eröffnet …';renderOnl();startHost(code,false);}
+async function p2pJoin(code){
+ if(!(await initOnline()))return renderOnl();
+ const st=loadP2P();if(st&&st.code===code&&st.host){if(P2P.code===code&&P2P.peer&&!P2P.peer.destroyed){if(!onl||onl.code!==code)enterOnline(code,st.doc.w===ME?'w':'b',st.doc.tc);return;}p2pReset();P2P.doc=st.doc;startHost(code,true);return;}
+ if(P2P.code===code&&P2P.conn&&P2P.conn.open){if(!onl||onl.code!==code){const d=P2P.doc;if(d)enterOnline(code,d.w===ME?'w':'b',d.tc);}return;}
+ p2pReset();onlNote=`Verbinde mit Partie ${code} …`;renderOnl();startGuest(code);
+ if(st&&st.code===code&&st.doc){P2P.doc=st.doc;const my=st.doc.w===ME?'w':st.doc.b===ME?'b':null;if(my)enterOnline(code,my,st.doc.tc);}}
+function p2pShare(){const url=location.origin+location.pathname+'#'+onl.code,text=`Spiel mit mir Schach 3D! Code: ${onl.code}`;
+ if(navigator.share){navigator.share({title:'Schach 3D',text,url}).catch(()=>{});return;}
+ try{navigator.clipboard.writeText(text+' '+url).then(()=>toastMsg('Einladung kopiert'),()=>toastMsg('Code: '+onl.code));}catch(e){toastMsg('Code: '+onl.code);}}
 
 /* ---------- Durchsicht ---------- */
 const narrow=()=>innerWidth<700;
@@ -1338,7 +1413,7 @@ function render(){
  else if(mode==='pz'){$('coach').innerHTML=pzCard();$('pzHint').disabled=pz.state!=='try'||pz.showHint;$('pzSol').disabled=pz.state==='ok'||pz.state==='shown';}
  const st=$('stText'),td=$('tdot');
  const act=live&&online?(onlStatus(r)||[])[2]:'';$('sAct').hidden=!act;
- $('sAct').innerHTML=act==='wait'?`<button class="btn" data-oa="copy">Code ${esc(onl.code)} kopieren</button>`:act==='draw'?'<button class="btn pri" data-oa="yes">Remis annehmen</button><button class="btn" data-oa="no">Ablehnen</button>':'';
+ $('sAct').innerHTML=act==='wait'?(isP2P()?`<button class="btn pri" data-oa="share">Einladen</button><button class="btn" data-oa="copy">Code ${esc(onl.code)}</button>`:`<button class="btn" data-oa="copy">Code ${esc(onl.code)} kopieren</button>`):act==='draw'?'<button class="btn pri" data-oa="yes">Remis annehmen</button><button class="btn" data-oa="no">Ablehnen</button>':'';
  if(online){const ov=!!r.over||!onl||!onl.opp;$('oResign').disabled=ov;$('oDraw').disabled=ov||(onl&&onl.draw===cfg.human);}
  if(live){const[a,b]=statusOf(r);st.textContent=a;st.classList.toggle('chk',!r.over&&a.startsWith('Schach'));$('stSub').textContent=b;td.className='tdot '+s.turn;td.textContent='';td.style.background='';}
  $('rvLiveT').textContent=arch?'Zurück':'Weiter';
@@ -1348,9 +1423,9 @@ function render(){
  const bk=pz?null:bookInfo(vi<0?M.length:vi),op=$('opPill');op.hidden=!bk;if(bk){$('opN').textContent=bk.n;$('opD').textContent=bk.d;}
  const showEnd=live&&r.over&&!endOff&&endReady;$('end').hidden=!showEnd;
  if(showEnd){const[a]=statusOf(r);$('endK').textContent=r.t;$('endT').textContent=a;
-  const hc=g.mode==='ai'?g.human:null,W=sideStats('w'),B=sideStats('b');
+  const hc=g.mode!=='pvp'?g.human:null,W=sideStats('w'),B=sideStats('b');
   const f=x=>x.acc==null?'–':Math.round(x.acc)+' %';const rec=ARC.games.find(x=>x.id===curGameId);
-  $('endA').textContent=(hc?`Deine Genauigkeit: ${f(hc==='w'?W:B)} · Computer: ${f(hc==='w'?B:W)}`:`Genauigkeit · Weiß ${f(W)} · Schwarz ${f(B)}`)+(rec&&rec.d!=null?` · Elo ${rec.elo} (${rec.d>=0?'+':'−'}${Math.abs(rec.d)})`:'');}
+  $('endA').textContent=(hc?`Deine Genauigkeit: ${f(hc==='w'?W:B)} · ${esc(oppName())}: ${f(hc==='w'?B:W)}`:`Genauigkeit · Weiß ${f(W)} · Schwarz ${f(B)}`)+(rec&&rec.d!=null?` · Elo ${rec.elo} (${rec.d>=0?'+':'−'}${Math.abs(rec.d)})`:'');}
  if(!pz)evalBar();renderPanel();renderProg();inv();
  return r;}
 
@@ -1389,6 +1464,7 @@ function tap(q){
  if(pend||performance.now()<animUntil)return;const r=result();if(r.over)return;const s=cur();
  if(G().mode!=='pvp'&&s.turn!==G().human)return;
  if(G().mode==='online'&&(!onl||!onl.opp||onl.res))return;
+ if(G().mode==='online'&&isP2P()&&!oppOnline){toastMsg('Keine Verbindung zum Gegner – warte kurz, bis er wieder da ist.');return;}
  if(sel>=0&&q>=0){const mv=r.ms.filter(m=>m.f===sel&&m.t===q);
   if(mv.length){if(mv.length>1)showPromo(mv);else play(mv[0]);return;}}
  const p=q>=0?s.b[q]:'';const ns=(p&&colorOf(p)===s.turn&&q!==sel)?q:-1;
@@ -1432,6 +1508,7 @@ $('onlCode').addEventListener('keydown',e=>{if(e.key==='Enter')onlJoin($('onlCod
 $('oResign').addEventListener('click',onlResign);$('oDraw').addEventListener('click',onlDraw);
 $('sAct').addEventListener('click',e=>{const b=e.target.closest('[data-oa]');if(!b)return;const a=b.dataset.oa;
  if(a==='copy'){try{navigator.clipboard.writeText(onl.code).then(()=>toastMsg('Code kopiert: '+onl.code),()=>toastMsg('Code: '+onl.code));}catch(_){toastMsg('Code: '+onl.code);}}
+ else if(a==='share')p2pShare();
  else onlDrawAnswer(a==='yes');});
 $('mPr').addEventListener('click',()=>openSheet('progPanel'));
 document.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.t)));
@@ -1478,7 +1555,9 @@ rebuild(true);
  try{R3.compile(scene,cam);}catch(e){}}
 if(result().over)endReady=true;
 render();anQueue();setTimeout(maybeAI,1600);
-if(cfg.mode==='online'&&cfg.onl)initOnline().then(ok=>{if(ok)enterOnline(cfg.onl,cfg.human,cfg.tc);else render();});
+if(cfg.mode==='online'&&cfg.onl)initOnline().then(ok=>{if(ok){if(isP2P())p2pJoin(cfg.onl);else enterOnline(cfg.onl,cfg.human,cfg.tc);}else render();});
+if(isP2P()&&/^#[A-Za-z0-9]{5}$/.test(location.hash)){const jc=location.hash.slice(1).toUpperCase();try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setTimeout(()=>{openSheet('onlSheet');$('onlCode').value=jc;onlJoin(jc);},1800);}
+$('onlName').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,20);try{localStorage.setItem('schach3d-name',myName);}catch(_){}});
 requestAnimationFrame(t=>{lastT=t;loop(t);const l=$('loading');l.style.opacity=0;setTimeout(()=>l.remove(),900);});
 }
 </script>
