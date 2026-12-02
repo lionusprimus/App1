@@ -15,4 +15,4 @@
 
 Nach dem ersten Öffnen funktioniert die App auch offline (außer Stockfish, falls es noch nicht geladen war).
 
-Hinweis: „Online gegen Freunde“ gibt es nur in der Claude-Version der App, nicht auf dieser Seite.
+Online gegen Freunde: Menü → „Online gegen Freunde“ → Partie erstellen → „Einladen“. Die Verbindung läuft direkt zwischen den Geräten (PeerJS), beide müssen gleichzeitig in der App sein.
