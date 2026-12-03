@@ -6,7 +6,11 @@
 - Schach960 mit zufälliger Startaufstellung
 - Analyse: Bewertungsbalken, Genauigkeit in %, Verlaufskurve, Zug-für-Zug-Durchsicht mit Pfeilen
 - Trainer: erklärt in Worten, was gut und was schlecht war, plus Trainingstipp
-- Lernmodus mit 4 Lektionen, Tagespuzzle mit Serie, Puzzles aus deinen eigenen Fehlern, 16 Abzeichen
+- Lernmodus mit 4 Lektionen, Tagespuzzle mit Serie, Puzzles aus deinen eigenen Fehlern, 19 Abzeichen
+- Endspiel-Training (5 Aufgaben), Eröffnungstrainer mit Wiederholung, Puzzle-Sprint (3 Minuten, 3 Fehler)
+- 2D-Ansicht, Tag/Nacht-Licht, modernes Figurenset, Kinomodus
+- Züge ansagen und Spracheingabe (z. B. „Springer f3“)
+- Statistik: Elo-Verlauf, Eröffnungs-Bilanz, Fehler nach Partiephase
 - Archiv, Elo-Schätzung, Eröffnungserkennung, Schachuhr, 5 Designs
 - PGN-Export und -Import, Partien direkt von Lichess laden
 - Online gegen Freunde mit Reaktionen, Revanche und Bilanz
