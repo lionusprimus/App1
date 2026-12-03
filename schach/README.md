@@ -15,6 +15,9 @@
 - Level, XP und Wochenziele, freischaltbare Designs (Gold, Eis, Mitternacht, Lava)
 - Taktik-Training (Gabel, Fesselung, Spieß, Abzug), Fehler-Wiederholung im Karteikasten, „Rate den Zug“ mit berühmten Meisterpartien
 - Freundesliste mit Online-Status und Herausforderung, Fernschach per Link
+- Neue 3D-Figuren mit Hochglanz-Lack, weiche Schatten, gezeichnete 2D-Figuren
+- Analyse-Brett zum freien Ausprobieren und Eröffnungs-Explorer mit deinen eigenen Partien
+- Bots mit Sprüchen, Profil mit Avatar, Rahmen und Titeln
 - Partie als Bild oder GIF teilen, Tastatursteuerung und Zugeingabe per Text
 - Layout passt sich an: auf dem Handy liegt nichts über dem Brett, auf dem iPad quer gibt es eine Seitenleiste
 - Archiv, Elo-Schätzung, Eröffnungserkennung, Schachuhr, 5 Designs
