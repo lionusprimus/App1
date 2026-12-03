@@ -2,11 +2,14 @@
 
 3D-Schach im Browser mit Holzbrett, Animationen und Sound – plus Trainer, der jeden Zug erklärt.
 
-- Gegen den Computer (Leicht, Mittel, Schwer, Profi mit Stockfish) oder zu zweit an einem Gerät
+- Sieben Computer-Gegner mit Persönlichkeit (von Bruno ~450 bis Stockfish) plus ein Trainingspartner, der sich an deine Elo anpasst
+- Schach960 mit zufälliger Startaufstellung
 - Analyse: Bewertungsbalken, Genauigkeit in %, Verlaufskurve, Zug-für-Zug-Durchsicht mit Pfeilen
 - Trainer: erklärt in Worten, was gut und was schlecht war, plus Trainingstipp
-- Puzzles aus deinen eigenen Fehlern und 6 Klassiker
+- Lernmodus mit 4 Lektionen, Tagespuzzle mit Serie, Puzzles aus deinen eigenen Fehlern, 16 Abzeichen
 - Archiv, Elo-Schätzung, Eröffnungserkennung, Schachuhr, 5 Designs
+- PGN-Export und -Import, Partien direkt von Lichess laden
+- Online gegen Freunde mit Reaktionen, Revanche und Bilanz
 
 ## Auf den Homebildschirm
 
