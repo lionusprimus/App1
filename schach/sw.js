@@ -1,5 +1,5 @@
 // Offline-Speicher: App-Dateien und Bibliotheken werden beim ersten Laden gespeichert.
-const CACHE = 'schach3d-v6';
+const CACHE = 'schach3d-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -23,4 +23,12 @@ self.addEventListener('fetch', e => {
       return r;
     })));
   }
+});
+// Tippen auf eine Benachrichtigung öffnet die App
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ('focus' in c) return c.focus();
+    return self.clients.openWindow('./');
+  }));
 });

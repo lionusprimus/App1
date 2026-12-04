@@ -18,6 +18,10 @@
 - Neue 3D-Figuren mit Hochglanz-Lack, weiche Schatten, gezeichnete 2D-Figuren
 - Analyse-Brett zum freien Ausprobieren und Eröffnungs-Explorer mit deinen eigenen Partien
 - Bots mit Sprüchen, Profil mit Avatar, Rahmen und Titeln
+- Story-Modus mit 5 Kapiteln, Bot-gegen-Bot-Zuschauen, Blind-Schach
+- „Warum verliere ich?“-Bericht, Mattbilder-Kurs, Rangliste mit Freunden
+- Umgebungen (Tisch, Bibliothek, Park, Weltall), Musik, Raumklang, Siegesszene mit Applaus
+- Spielstand per Code auf ein anderes Gerät übertragen, Benachrichtigungen im Hintergrund
 - Partie als Bild oder GIF teilen, Tastatursteuerung und Zugeingabe per Text
 - Layout passt sich an: auf dem Handy liegt nichts über dem Brett, auf dem iPad quer gibt es eine Seitenleiste
 - Archiv, Elo-Schätzung, Eröffnungserkennung, Schachuhr, 5 Designs
