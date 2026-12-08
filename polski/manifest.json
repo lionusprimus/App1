@@ -1,0 +1,16 @@
+{
+  "name": "Polski – Polnisch lernen",
+  "short_name": "Polski",
+  "description": "Polnisch lernen mit Karteikarten, Quiz, Hör- und Sprechübungen, Grammatik und Dialogen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbe8ec",
+  "theme_color": "#e3283f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

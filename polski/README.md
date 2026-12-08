@@ -1,23 +1,45 @@
 # Polski – Polnisch lernen
 
-Eine kleine Vokabel-App für Polnisch-Einsteiger im Liquid-Glass-Design. Alles steckt in einer einzigen `index.html`, ohne Build-Schritt und ohne Server.
+Eine Lern-App für Polnisch-Einsteiger im Liquid-Glass-Design. Reines HTML, CSS und JavaScript: kein Build-Schritt, kein Server, keine Abhängigkeiten.
+
+**Live:** https://lionusprimus.github.io/App1/polski/
 
 ## Funktionen
 
-- **Karteikarten:** umdrehen, mit „Kann ich“ oder „Nochmal“ bewerten. Schwache Wörter kommen zuerst dran.
-- **Quiz:** 10 Multiple-Choice-Fragen, Polnisch ↔ Deutsch gemischt
-- **Schreiben:** Wort auf Polnisch eintippen, mit Tasten für ą ć ę ł ń ó ś ź ż
+- **Heute:** Tagesziel mit Fortschrittsring, Level und XP, Tagesserie und fällige Wiederholungen auf einen Blick
+- **Verteilte Wiederholung:** Jedes Wort liegt in einer von 8 Boxen und kommt nach 1, 2, 4, 8, 16, 32 oder 64 Tagen wieder dran. Fehler schieben es zurück.
+- **Üben** in 5 Arten:
+  - Karteikarten (umdrehen, „Kann ich“ oder „Nochmal“)
+  - Quiz mit Multiple Choice
+  - Schreiben mit Sondertasten für ą ć ę ł ń ó ś ź ż
+  - Hören (Diktat, auch langsam abspielbar)
+  - Sprechen mit Spracherkennung
+- **Grammatik:** Konjugation von 16 wichtigen Verben im Präsens und die 7 Fälle mit Spickzettel und Lückensätzen
+- **Dialoge:** 5 Alltagsgespräche (Bäckerei, Bahnhof, Kennenlernen, Restaurant, Weg fragen) zum Durchspielen
 - **Aussprache:** alle kniffligen Laute mit deutschen Vergleichen und Hörbeispielen
-- **Wortliste:** Lernstand pro Wort
-- XP, Tagesserie und Fortschritt werden im `localStorage` des Browsers gespeichert
-- 99 Wörter in 8 Kategorien, heller und dunkler Modus, für Handy optimiert
+- **Wörter:** 352 Wörter in 18 Kategorien, Lernstand pro Wort, eigene Wörter hinzufügen
+- **Abzeichen:** 17 Stück, zum Beispiel für die Serie, gelernte Wörter, Grammatik und Dialoge
+- **Tägliche Erinnerung** als Kalendertermin (.ics)
+- **Sync-Code und Backup-Datei**, um den Fortschritt auf ein anderes Gerät mitzunehmen (wird zusammengeführt)
+- **Installierbar als App (PWA)** und offline nutzbar
 
-## Starten
+## Dateien
 
-`index.html` einfach im Browser öffnen.
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Grundgerüst |
+| `style.css` | Liquid-Glass-Design, hell und dunkel |
+| `data.js` | Wortschatz, Laute, Verben, Fälle, Dialoge – hier neue Inhalte eintragen |
+| `app.js` | App-Logik |
+| `sw.js` | Offline-Cache (bei Änderungen `CACHE` hochzählen) |
+| `manifest.json`, `icon*` | App-Installation |
 
-Zum Veröffentlichen mit **GitHub Pages:** *Settings → Pages → Branch `main` / root*. Danach läuft die App unter `https://lionusprimus.github.io/App1/polski/`.
+## GitHub Pages einschalten
 
-## Aussprache
+*Settings → Pages → Source: Deploy from a branch → Branch `main`, Ordner `/ (root)` → Save.* Ein paar Minuten später läuft die App unter dem Link oben.
 
-Die App nutzt die Sprachausgabe des Browsers (Web Speech API). Ist keine polnische Stimme installiert, kann man sie in den Systemeinstellungen nachladen (Sprache: Polnisch).
+## Hinweise
+
+- **Sprachausgabe** läuft über den Browser. Fehlt eine polnische Stimme, kann man sie in den Systemeinstellungen nachinstallieren.
+- **Spracherkennung** klappt in Chrome (Android, Windows, Mac) und Safari (iPhone) und braucht Zugriff aufs Mikrofon.
+- **Fortschritt** wird im `localStorage` des Browsers gespeichert. Eine echte automatische Synchronisierung bräuchte einen Server mit Konto, deshalb gibt es den Sync-Code.
