@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polnisch lernen</title>
+<meta name="claude:search" content="Eine Vokabel-App zum Polnischlernen mit deutschen Übersetzungen. Man übt Wörter mit Karteikarten, einem Multiple-Choice-Quiz und Schreibübungen mit polnischer Sondertastatur, hört die Aussprache und sieht XP, Tagesserie und gelernte Wörter. Gestaltet im Liquid-Glass-Stil: durchscheinende, verschwommene Glasflächen über leuchtendem Rot und Rosa, dahinter Blumen im Stil polnischer Scherenschnitte (Wycinanki). Ähnlich wie ein Vokabeltrainer oder eine kleine Sprachlern-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: leicht und freundlich, wie eine native iPhone-App
+   IDEA: Liquid Glass – Glasscheiben, die über leuchtendem rot-rosa Licht schweben
+   PICTURE: die rote Glas-Lernkarte groß in der Mitte, dahinter treibende Scherenschnitt-Blumen
+   COLOUR+TYPE: Polnisch-Rot als Licht, weißes Glas, Grün nur für „richtig“; SF Pro bzw. Inter
+   LAYOUT: schwebende Glasleiste, Kategorie-Pillen, Segment-Control, große Glasbühne */
+:root{color-scheme:light dark;--bg:light-dark(#fbe8ec,#10060a);--ink:light-dark(#1b0e11,#fff5f6);--mute:light-dark(rgba(45,15,22,.64),rgba(255,236,240,.68));--red:#e3283f;--red2:light-dark(#b8122b,#ff7d8f);--g1:light-dark(rgba(255,255,255,.44),rgba(255,255,255,.07));--g2:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.12));--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.26));--rim:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.09));--line:light-dark(rgba(70,20,30,.10),rgba(255,255,255,.12));--sh:light-dark(rgba(150,20,45,.30),rgba(0,0,0,.65));--ok:light-dark(#0f6e3f,#66e3a0);--okbg:light-dark(rgba(40,190,110,.2),rgba(60,210,130,.16));--bad:light-dark(#ad231b,#ff948b);--badbg:light-dark(rgba(230,60,50,.15),rgba(255,90,80,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+.gl{background:var(--g1);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--edge),inset 0 -1px 2px var(--rim),0 18px 44px -22px var(--sh);position:relative;isolation:isolate}
+.gl::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.42),rgba(255,255,255,0) 36%,rgba(255,255,255,0) 70%,rgba(255,255,255,.14))}
+kbd{font:700 11px Inter,system-ui,sans-serif;opacity:.55;border:1px solid currentColor;border-radius:6px;padding:0 5px;margin-left:8px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+.nott .say{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);animation:drift 28s ease-in-out infinite alternate}
+.b1{width:60vmax;height:60vmax;left:-18vmax;top:-22vmax;background:radial-gradient(circle,light-dark(rgba(255,52,82,.85),rgba(225,25,58,.55)) 0,transparent 68%)}
+.b2{width:50vmax;height:50vmax;right:-16vmax;top:6vh;background:radial-gradient(circle,light-dark(rgba(255,150,95,.8),rgba(230,95,50,.38)) 0,transparent 68%);animation-duration:34s;animation-delay:-9s}
+.b3{width:54vmax;height:54vmax;left:14vw;bottom:-30vmax;background:radial-gradient(circle,light-dark(rgba(214,32,110,.6),rgba(170,20,90,.45)) 0,transparent 68%);animation-duration:40s;animation-delay:-15s}
+.b4{width:34vmax;height:34vmax;left:38vw;top:26vh;background:radial-gradient(circle,light-dark(rgba(255,255,255,.95),rgba(120,20,50,.5)) 0,transparent 70%);animation-duration:24s}
+.sky svg{position:absolute;color:light-dark(rgba(255,255,255,.6),rgba(255,95,120,.13));--cut:transparent;animation:spin 140s linear infinite}
+.f1{width:min(360px,60vw);height:min(360px,60vw);right:4vw;top:110px}
+.f2{width:250px;height:250px;left:-60px;top:55vh;animation-direction:reverse!important}
+.f3{width:160px;height:160px;right:22vw;bottom:-40px}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.14)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><svg class="f1" viewBox="-50 -50 100 100"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg><svg class="f2" viewBox="-50 -50 100 100"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg><svg class="f3" viewBox="-50 -50 100 100"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="pe" d="M0-9C10-17 11-33 0-47C-11-33-10-17 0-9Z"/>
+<path id="pc" d="M0-19C4-23 4-31 0-37C-4-31-4-23 0-19Z"/>
+<circle id="dt" cy="-40" r="3.6"/>
+<symbol id="fl" viewBox="-50 -50 100 100">
+<g fill="currentColor"><use href="#pe"/><use href="#pe" transform="rotate(45)"/><use href="#pe" transform="rotate(90)"/><use href="#pe" transform="rotate(135)"/><use href="#pe" transform="rotate(180)"/><use href="#pe" transform="rotate(225)"/><use href="#pe" transform="rotate(270)"/><use href="#pe" transform="rotate(315)"/>
+<use href="#dt" transform="rotate(22.5)"/><use href="#dt" transform="rotate(67.5)"/><use href="#dt" transform="rotate(112.5)"/><use href="#dt" transform="rotate(157.5)"/><use href="#dt" transform="rotate(202.5)"/><use href="#dt" transform="rotate(247.5)"/><use href="#dt" transform="rotate(292.5)"/><use href="#dt" transform="rotate(337.5)"/><circle r="13"/></g>
+<g fill="var(--cut,#d4213d)"><use href="#pc"/><use href="#pc" transform="rotate(45)"/><use href="#pc" transform="rotate(90)"/><use href="#pc" transform="rotate(135)"/><use href="#pc" transform="rotate(180)"/><use href="#pc" transform="rotate(225)"/><use href="#pc" transform="rotate(270)"/><use href="#pc" transform="rotate(315)"/><circle r="8"/></g>
+<circle r="3.4" fill="currentColor"/>
+</symbol></defs></svg>
+
+<style>
+.top{padding-top:14px}
+.topin{border-radius:30px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding:14px 16px 14px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:54px;height:54px;flex:none;color:var(--red);--cut:light-dark(#fff,#3a1019);filter:drop-shadow(0 6px 12px rgba(227,40,63,.4))}
+.brand h1{font-size:clamp(28px,4vw,34px)}
+.brand p{margin:0;color:var(--mute);font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--g2);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--edge);border-radius:20px;padding:7px 15px;min-width:92px}
+.stat b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+</style>
+<header class="wrap top">
+  <div class="topin gl">
+    <div class="brand">
+      <svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg>
+      <div><h1>Polski</h1><p>Polnisch lernen, Wort für Wort</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sXp">0</b><span>XP</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>Tage am Stück</span></div>
+      <div class="stat"><b id="sLearned">0</b><span>Wörter sitzen</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.chip{border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;font-size:15px;transition:transform .2s,background .2s}
+.chip:active{transform:scale(.95)}
+.chip small{color:var(--mute);font-weight:600;margin-left:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,rgba(242,62,86,.94),rgba(206,24,50,.92));color:#fff;border-color:rgba(255,255,255,.4)}
+.chip[aria-pressed=true] small{color:rgba(255,255,255,.82)}
+.tabs{display:flex;gap:4px;padding:5px;border-radius:24px;overflow-x:auto;margin:14px 0 18px;scrollbar-width:none}
+.tab{flex:1 0 auto;border:0;background:none;border-radius:19px;padding:10px 14px;min-height:44px;font-weight:700;color:var(--mute);transition:background .25s,color .25s,box-shadow .25s}
+.tab[aria-selected=true]{background:var(--g2);color:var(--ink);box-shadow:inset 0 1px 0 var(--edge),0 8px 18px -10px var(--sh)}
+.stage{border-radius:34px;padding:clamp(18px,4vw,34px);min-height:400px;overflow:hidden}
+</style>
+<main class="wrap">
+  <div class="bar" id="cats" role="group" aria-label="Kategorien"></div>
+  <div class="tabs gl" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-m="cards" aria-selected="true">Karteikarten</button>
+    <button class="tab" role="tab" data-m="quiz" aria-selected="false">Quiz</button>
+    <button class="tab" role="tab" data-m="write" aria-selected="false">Schreiben</button>
+    <button class="tab" role="tab" data-m="sound" aria-selected="false">Aussprache</button>
+    <button class="tab" role="tab" data-m="list" aria-selected="false">Wortliste</button>
+  </div>
+  <section class="stage gl" id="stage" aria-live="polite"></section>
+</main>
+
+<style>
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.link{border:1px solid var(--rim);background:var(--g2);box-shadow:inset 0 1px 0 var(--edge);border-radius:999px;padding:6px 14px;min-height:36px;font-weight:700;font-size:14px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#ff6a7e,#e3283f);border-radius:9px;box-shadow:0 0 12px rgba(227,40,63,.6);transition:width .4s cubic-bezier(.3,.7,.25,1)}
+.flip{perspective:1200px;height:clamp(230px,38vw,290px);cursor:pointer;outline-offset:4px;border-radius:28px}
+.flip-in{position:relative;height:100%;transition:transform .6s cubic-bezier(.3,.7,.25,1.05);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;display:grid;place-content:center;text-align:center;padding:20px;gap:6px;overflow:hidden}
+.face::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 70% at 20% 0%,rgba(255,255,255,.45),rgba(255,255,255,0) 55%);pointer-events:none}
+.front{background:linear-gradient(145deg,rgba(248,70,92,.96),rgba(196,16,44,.94));color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -24px 40px rgba(110,0,20,.25),0 26px 44px -22px rgba(200,20,50,.7)}
+.back{background:var(--g2);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--edge),0 26px 44px -24px var(--sh);transform:rotateY(180deg)}
+.face svg{position:absolute;width:160px;height:160px;right:-40px;bottom:-40px;color:#fff;opacity:.2;--cut:transparent}
+.back svg{color:var(--red);opacity:.13}
+.face .w{font-size:clamp(30px,6vw,48px);font-weight:800;letter-spacing:-.025em;line-height:1.1;position:relative;overflow-wrap:anywhere}
+.face .h{font-size:14px;opacity:.8;position:relative}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:1px solid var(--rim);border-radius:999px;padding:12px 20px;min-height:50px;font-weight:800;font-size:16px;flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px 0 var(--edge);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.no{background:var(--badbg);color:var(--bad)}.btn.yes{background:var(--okbg);color:var(--ok)}
+.btn.pri{background:linear-gradient(180deg,#f2405a,#cc1834);color:#fff;border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 26px -12px rgba(220,30,60,.75)}
+.btn.ghost{background:var(--g2)}
+.btn.slim{flex:0 0 auto}
+.q{font-size:clamp(28px,5vw,42px);font-weight:800;letter-spacing:-.025em;line-height:1.12;margin:4px 0 6px;overflow-wrap:anywhere}
+.qsub{color:var(--mute);margin:0}
+.qhead{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1px solid var(--rim);background:var(--g2);box-shadow:inset 0 1px 0 var(--edge),0 8px 20px -14px var(--sh);border-radius:20px;padding:14px 18px;min-height:60px;text-align:left;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:transform .15s,border-color .2s}
+.opt:not(:disabled):hover{border-color:var(--red2);transform:translateY(-1px)}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 18px;border-radius:18px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}.fb.near{background:light-dark(rgba(255,190,40,.22),rgba(255,190,60,.14));color:light-dark(#6e4a00,#ffd36b)}
+.inp{width:100%;font:600 20px Inter,system-ui,sans-serif;padding:15px 20px;border-radius:20px;border:1px solid var(--rim);background:var(--g2);color:var(--ink);box-shadow:inset 0 2px 6px rgba(0,0,0,.06)}
+.inp::placeholder{color:var(--mute)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.key{min-width:44px;min-height:44px;border-radius:14px;border:1px solid var(--rim);background:var(--g2);box-shadow:inset 0 1px 0 var(--edge);font-size:19px;font-weight:700}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:16px}
+.lt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;align-items:center;border:1px solid var(--rim);border-radius:22px;padding:12px;text-align:left;background:var(--g2);box-shadow:inset 0 1px 0 var(--edge)}
+.lt:hover{border-color:var(--red2)}
+.lt b{grid-row:span 2;font-size:22px;font-weight:800;color:var(--red2);text-align:center;white-space:nowrap}
+.lt span{font-size:14px;color:var(--mute);line-height:1.4}.lt em{font-style:normal;font-weight:800;color:var(--ink)}
+.tip{background:var(--g2);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--edge);border-radius:22px;padding:14px 18px;margin:0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.pl{font-weight:800}
+.dots{display:inline-flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.f{background:var(--red);box-shadow:0 0 6px rgba(227,40,63,.5)}
+.ico{border:1px solid var(--rim);background:var(--g2);box-shadow:inset 0 1px 0 var(--edge);border-radius:999px;width:44px;height:44px;display:inline-grid;place-items:center;color:var(--red2)}
+.done{text-align:center;padding:20px 0}
+.done svg{width:120px;height:120px;color:var(--red);--cut:light-dark(#fff,#3a1019);filter:drop-shadow(0 10px 20px rgba(227,40,63,.4))}
+.done h2{font-size:clamp(28px,4vw,36px);margin:10px 0 6px}
+.done p{color:var(--mute);margin:0 auto;max-width:44ch}
+.done .acts{max-width:440px;margin:22px auto 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(25,10,14,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.15);font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px;padding-block:22px 40px}
+.foot button{border:1px solid var(--rim);background:var(--g2);box-shadow:inset 0 1px 0 var(--edge);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;color:var(--mute)}
+@media(max-width:600px){.bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(4vw,16px));padding:4px max(4vw,16px) 8px}.chip{flex:none}.tab{padding:10px 12px}.opts{grid-template-columns:minmax(0,1fr)}.stat{min-width:0;flex:1;padding:7px 12px}.stat span{font-size:12px;white-space:nowrap}.stats{width:100%}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<footer class="wrap foot">
+  <span id="note">Einsteiger-Wortschatz. Dein Fortschritt wird nur in diesem Browser gespeichert.</span>
+  <button id="reset">Fortschritt zurücksetzen</button>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const C=[
+ {id:'hallo',n:'Begrüßung',w:[['cześć','Hallo / Tschüss'],['dzień dobry','Guten Tag'],['dobry wieczór','Guten Abend'],['dobranoc','Gute Nacht'],['do widzenia','Auf Wiedersehen'],['dziękuję','Danke'],['proszę','Bitte'],['przepraszam','Entschuldigung'],['tak','Ja'],['nie','Nein'],['jak się masz?','Wie geht’s dir?'],['dobrze','Gut'],['mam na imię …','Ich heiße …'],['miło mi','Freut mich'],['na zdrowie!','Prost! / Gesundheit!']]},
+ {id:'zahl',n:'Zahlen',w:[['jeden','eins'],['dwa','zwei'],['trzy','drei'],['cztery','vier'],['pięć','fünf'],['sześć','sechs'],['siedem','sieben'],['osiem','acht'],['dziewięć','neun'],['dziesięć','zehn'],['dwadzieścia','zwanzig'],['sto','hundert']]},
+ {id:'essen',n:'Essen & Trinken',w:[['chleb','Brot'],['woda','Wasser'],['kawa','Kaffee'],['herbata','Tee'],['mleko','Milch'],['ser','Käse'],['jabłko','Apfel'],['ziemniak','Kartoffel'],['mięso','Fleisch'],['zupa','Suppe'],['pierogi','Piroggen (Teigtaschen)'],['smacznego!','Guten Appetit!'],['rachunek','Rechnung']]},
+ {id:'leute',n:'Familie & Leute',w:[['mama','Mama'],['tata','Papa'],['brat','Bruder'],['siostra','Schwester'],['babcia','Oma'],['dziadek','Opa'],['dziecko','Kind'],['rodzina','Familie'],['przyjaciel','Freund (Kumpel)'],['dziewczyna','Freundin / Mädchen'],['chłopak','fester Freund / Junge']]},
+ {id:'verb',n:'Verben',w:[['być','sein'],['mieć','haben'],['iść','gehen'],['jeść','essen'],['pić','trinken'],['mówić','sprechen'],['rozumieć','verstehen'],['wiedzieć','wissen'],['kochać','lieben'],['spać','schlafen'],['pracować','arbeiten'],['nie rozumiem','Ich verstehe nicht']]},
+ {id:'weg',n:'Unterwegs',w:[['dworzec','Bahnhof'],['pociąg','Zug'],['bilet','Fahrkarte'],['ulica','Straße'],['miasto','Stadt'],['sklep','Laden'],['toaleta','Toilette'],['gdzie jest …?','Wo ist …?'],['w lewo','nach links'],['w prawo','nach rechts'],['prosto','geradeaus'],['ile to kosztuje?','Was kostet das?']]},
+ {id:'farbe',n:'Farben & Eigenschaften',w:[['czerwony','rot'],['biały','weiß'],['czarny','schwarz'],['zielony','grün'],['niebieski','blau'],['żółty','gelb'],['duży','groß'],['mały','klein'],['ładny','hübsch / schön'],['zimny','kalt'],['ciepły','warm'],['zły','schlecht / böse']]},
+ {id:'zeit',n:'Zeit & Tage',w:[['dzisiaj','heute'],['jutro','morgen'],['wczoraj','gestern'],['teraz','jetzt'],['tydzień','Woche'],['poniedziałek','Montag'],['wtorek','Dienstag'],['środa','Mittwoch'],['czwartek','Donnerstag'],['piątek','Freitag'],['sobota','Samstag'],['niedziela','Sonntag']]}
+];
+const L=[
+ ['ą','nasales „on“ wie im französischen „bon“','mąka','Mehl'],
+ ['ę','nasales „ä“, am Wortende fast nur „e“','ręka','Hand'],
+ ['ó / u','beides klingt wie deutsches „u“','góra','Berg'],
+ ['y','dumpfes, kurzes „i“ wie in „bitte“','my','wir'],
+ ['ł','wie englisches „w“ in „water“','łódź','Boot'],
+ ['w','wie deutsches „w“','woda','Wasser'],
+ ['c','wie „z“ in „Zeit“','co','was'],
+ ['z','stimmhaftes „s“ wie in „Sonne“','zupa','Suppe'],
+ ['s','immer scharfes „s“ wie in „Haus“','sok','Saft'],
+ ['ch / h','wie „ch“ in „Bach“','chleb','Brot'],
+ ['cz','hartes „tsch“ wie in „Matsch“','czas','Zeit'],
+ ['sz','hartes „sch“ wie in „Schule“','szkoła','Schule'],
+ ['rz / ż','wie „j“ in „Journal“','rzeka','Fluss'],
+ ['ć / ci','weiches „tsch“, Zunge ganz vorn','ciocia','Tante'],
+ ['ś / si','weiches „sch“, fast wie „ch“ in „ich“','śnieg','Schnee'],
+ ['ź / zi','wie „j“ in „Journal“, nur heller','zima','Winter'],
+ ['ń / ni','wie „gn“ in „Champagner“','koń','Pferd'],
+ ['dz','stimmhaftes „ds“','dzwon','Glocke'],
+ ['dż','wie „dsch“ in „Dschungel“','dżem','Marmelade'],
+ ['dź / dzi','weiches „dsch“','dziś','heute'],
+ ['szcz','„sch“ und „tsch“ direkt hintereinander','szczęście','Glück'],
+ ['j','wie deutsches „j“ in „ja“','jajko','Ei']
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ALL=C.flatMap(c=>c.w.map(([pl,de])=>({pl,de,c:c.id})));
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const FL='<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#fl" x="-50" y="-50" width="100" height="100"/></svg>';
+const KEY='polski-app-v1';
+let S={xp:0,lv:{},days:[],cat:'hallo',mode:'cards',rev:false};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==='object')S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const lv=w=>S.lv[w.pl]||0;
+const setLv=(w,v)=>{S.lv[w.pl]=Math.max(0,Math.min(3,v));save()};
+function streak(){const set=new Set(S.days);const d=new Date();let n=0;if(!set.has(day(d)))d.setDate(d.getDate()-1);while(set.has(day(d))){n++;d.setDate(d.getDate()-1)}return n}
+function addXp(n){S.xp+=n;const t=day();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-120)}save();stats()}
+function stats(){$('#sXp').textContent=S.xp;$('#sStreak').textContent=streak();$('#sLearned').textContent=ALL.filter(w=>lv(w)>=2).length+' / '+ALL.length;chips()}
+let toastT;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
+const TTS='speechSynthesis' in window;
+if(!TTS)document.body.classList.add('nott');
+let voice=null;
+const pick=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang))||null}catch(e){}};
+if(TTS){pick();try{speechSynthesis.onvoiceschanged=pick}catch(e){}}
+function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g,''));u.lang='pl-PL';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u);if(!voice)setTimeout(()=>{if(!voice)toast('Keine polnische Stimme gefunden – evtl. in den Systemeinstellungen nachinstallieren')},400)}catch(e){toast('Audio klappt in diesem Browser leider nicht')}}
+const pool=()=>S.cat==='all'?ALL:ALL.filter(w=>w.c===S.cat);
+const sayBtn=(t,cls='btn ghost slim')=>`<button class="${cls} say" data-say="${esc(t)}">${SPK}<span>Anhören</span></button>`;
+
+function chips(){
+  const list=[{id:'all',n:'Alle'},...C];
+  $('#cats').innerHTML=list.map(c=>{const ws=c.id==='all'?ALL:ALL.filter(w=>w.c===c.id);const k=ws.filter(w=>lv(w)>=2).length;return `<button class="chip gl" data-c="${c.id}" aria-pressed="${S.cat===c.id}">${esc(c.n)}<small>${k}/${ws.length}</small></button>`}).join('');
+  $('#cats').hidden=S.mode==='sound';
+}
+let again=null;
+function done(t,sub,fn){again=fn;$('#stage').innerHTML=`<div class="done">${FL}<h2>${esc(t)}</h2><p>${esc(sub)}</p><div class="acts"><button class="btn pri" id="restart">Nochmal</button><button class="btn ghost" id="nextcat">Nächste Kategorie</button></div></div>`}
+
+/* Karteikarten */
+let D={};
+function startCards(){const p=shuffle(pool()).sort((a,b)=>lv(a)-lv(b));D={deck:p,i:0,flip:false,known:0,total:p.length};cards()}
+function cards(){
+  if(D.i>=D.deck.length)return done('Stapel geschafft!',`${D.known} von ${D.total} Karten wusstest du direkt. +${D.known*2} XP`,startCards);
+  const w=D.deck[D.i],f=S.rev?w.de:w.pl,b=S.rev?w.pl:w.de;
+  $('#stage').innerHTML=`<div class="meta"><span>Karte ${D.i+1} von ${D.deck.length}</span><button class="link" id="rev">Richtung: ${S.rev?'Deutsch → Polnisch':'Polnisch → Deutsch'}</button></div>
+  <div class="prog"><i style="width:${D.i/D.deck.length*100}%"></i></div>
+  <div class="flip${D.flip?' on':''}" id="fc" role="button" tabindex="0" aria-label="Karte umdrehen">
+   <div class="flip-in"><div class="face front">${FL}<span class="h">${S.rev?'Deutsch':'Polnisch'}</span><span class="w">${esc(f)}</span><span class="h">Tippen oder Leertaste zum Umdrehen</span></div>
+   <div class="face back">${FL}<span class="h">${S.rev?'Polnisch':'Deutsch'}</span><span class="w">${esc(b)}</span><span class="h">${esc(f)}</span></div></div></div>
+  <div class="acts">${sayBtn(w.pl,'btn ghost')}</div>
+  <div class="acts"><button class="btn no" id="again">Nochmal<kbd>1</kbd></button><button class="btn yes" id="know">Kann ich<kbd>2</kbd></button></div>`;
+}
+function cardAns(ok){const w=D.deck[D.i];if(ok){setLv(w,lv(w)+1);D.known++;addXp(2)}else{setLv(w,0);if(D.deck.length<D.total*3)D.deck.push(w)}D.i++;D.flip=false;cards()}
+
+/* Quiz */
+let Q={};
+function startQuiz(){const p=pool();const src=p.length>=4?p:ALL;Q={qs:shuffle(p).slice(0,10).map(w=>({w,rev:Math.random()<.5,opts:shuffle([w,...shuffle(src.filter(x=>x!==w)).slice(0,3)])})),i:0,score:0,ans:null};quiz()}
+function quiz(){
+  if(Q.i>=Q.qs.length)return done(Q.score>=Q.qs.length*.8?'Super gemacht!':'Quiz fertig',`${Q.score} von ${Q.qs.length} richtig. +${Q.score*5} XP`,startQuiz);
+  const q=Q.qs[Q.i],a=Q.ans;
+  const fb=a==null?'':(q.opts[a]===q.w?`<div class="fb ok">Richtig! ${esc(q.w.pl)} = ${esc(q.w.de)}</div>`:`<div class="fb bad">Leider nicht. ${esc(q.w.pl)} heißt „${esc(q.w.de)}“.</div><div class="acts"><button class="btn pri" id="next">Weiter</button></div>`);
+  $('#stage').innerHTML=`<div class="meta"><span>Frage ${Q.i+1} von ${Q.qs.length}</span><span>${Q.score} richtig</span></div>
+  <div class="prog"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
+  <div class="qhead"><div><p class="qsub">${q.rev?'Wie sagt man das auf Polnisch?':'Was heißt das auf Deutsch?'}</p><div class="q">${esc(q.rev?q.w.de:q.w.pl)}</div></div>${q.rev?'':sayBtn(q.w.pl)}</div>
+  <div class="opts">${q.opts.map((o,k)=>{let c='';if(a!=null){if(o===q.w)c=' ok';else if(k===a)c=' bad'}return `<button class="opt${c}" data-o="${k}"${a!=null?' disabled':''}><span>${esc(q.rev?o.pl:o.de)}</span><kbd>${k+1}</kbd></button>`}).join('')}</div>${fb}`;
+  if(a!=null&&q.opts[a]!==q.w)$('#next').focus();
+}
+function quizAns(k){if(Q.ans!=null)return;const q=Q.qs[Q.i];Q.ans=k;const ok=q.opts[k]===q.w;if(ok){Q.score++;setLv(q.w,lv(q.w)+1);addXp(5)}else setLv(q.w,lv(q.w)-1);say(q.w.pl);quiz();if(ok){const id=Q.i;setTimeout(()=>{if(S.mode==='quiz'&&Q.i===id)nextQ()},1000)}}
+function nextQ(){Q.i++;Q.ans=null;quiz()}
+
+/* Schreiben */
+let W={};
+const norm=s=>s.toLowerCase().replace(/[…?!.,]/g,'').replace(/\s+/g,' ').trim();
+const plain=s=>s.replace(/[ąćęłńóśźż]/g,c=>({ą:'a',ć:'c',ę:'e',ł:'l',ń:'n',ó:'o',ś:'s',ź:'z',ż:'z'}[c]));
+function startWrite(){W={qs:shuffle(pool()).slice(0,10),i:0,score:0,res:null,val:''};write()}
+function write(){
+  if(W.i>=W.qs.length)return done('Schreibrunde fertig',`${W.score} von ${W.qs.length} perfekt geschrieben.`,startWrite);
+  const w=W.qs[W.i],r=W.res;
+  const fb=!r?'':r==='ok'?`<div class="fb ok">Perfekt! ${esc(w.pl)}</div>`:r==='near'?`<div class="fb near">Fast! Richtig geschrieben: <b>${esc(w.pl)}</b> – achte auf die polnischen Buchstaben.</div>`:`<div class="fb bad">Richtig wäre: <b>${esc(w.pl)}</b></div>`;
+  $('#stage').innerHTML=`<div class="meta"><span>Wort ${W.i+1} von ${W.qs.length}</span><span>${W.score} perfekt</span></div>
+  <div class="prog"><i style="width:${W.i/W.qs.length*100}%"></i></div>
+  <p class="qsub">Schreib das auf Polnisch:</p><div class="q" style="margin-bottom:16px">${esc(w.de)}</div>
+  <form id="wf"><input class="inp" id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" lang="pl" placeholder="po polsku …" aria-label="Deine Antwort auf Polnisch" value="${esc(W.val)}"${r?' readonly':''}></form>
+  <div class="keys" aria-label="Polnische Buchstaben">${'ąćęłńóśźż'.split('').map(c=>`<button class="key" data-k="${c}"${r?' disabled':''}>${c}</button>`).join('')}</div>${fb}
+  <div class="acts">${r?`${sayBtn(w.pl,'btn ghost')}<button class="btn pri" id="next">Weiter</button>`:`<button class="btn ghost" id="giveup">Weiß ich nicht</button><button class="btn pri" id="check">Prüfen</button>`}</div>`;
+  (r?$('#next'):$('#wi')).focus();
+}
+function check(){const w=W.qs[W.i],v=norm($('#wi').value);if(!v){toast('Erst etwas eintippen');return}W.val=$('#wi').value;const t=norm(w.pl);if(v===t){W.res='ok';W.score++;setLv(w,lv(w)+1);addXp(8)}else if(plain(v)===plain(t)){W.res='near';addXp(3)}else{W.res='bad';setLv(w,0)}say(w.pl);write()}
+
+/* Aussprache */
+function sound(){
+  $('#stage').innerHTML=`<p class="tip"><b>Betonung:</b> fast immer auf der vorletzten Silbe – dzię-<b>KU</b>-ję, prze-<b>PRA</b>-szam. Tipp auf einen Buchstaben, um das Beispielwort zu hören.</p>
+  <div class="abc">${L.map(([l,d,ex,de])=>`<button class="lt say" data-say="${esc(ex)}"><b>${esc(l)}</b><span>${esc(d)}</span><span><em>${esc(ex)}</em> · ${esc(de)}</span></button>`).join('')}</div>`;
+  if(!TTS)$('#stage').insertAdjacentHTML('beforeend','<p class="tip" style="margin-top:14px">Dein Browser kann leider keine Sprachausgabe – die Erklärungen helfen trotzdem.</p>');
+  document.querySelectorAll('.lt').forEach(b=>b.classList.remove('say'));
+}
+
+/* Wortliste */
+function list(){
+  const p=pool();
+  $('#stage').innerHTML=`<div class="meta"><span>${p.length} Wörter · ${p.filter(w=>lv(w)>=2).length} sitzen</span><span>Punkte = wie gut du das Wort kannst</span></div>
+  <table class="stack"><thead><tr><th>Polnisch</th><th>Deutsch</th><th>Stand</th><th>Hören</th></tr></thead><tbody>${p.map(w=>`<tr><td class="pl">${esc(w.pl)}</td><td>${esc(w.de)}</td><td><span class="dots" aria-label="Stufe ${lv(w)} von 3">${[1,2,3].map(n=>`<i class="${lv(w)>=n?'f':''}"></i>`).join('')}</span></td><td>${TTS?`<button class="ico" data-say="${esc(w.pl)}" aria-label="${esc(w.pl)} anhören">${SPK}</button>`:'–'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+const MODES={cards:startCards,quiz:startQuiz,write:startWrite,sound,list};
+function go(){if(!MODES[S.mode])S.mode='cards';document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===S.mode));chips();MODES[S.mode]()}
+
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;S.mode=t.dataset.m;save();go()});
+$('#cats').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;S.cat=c.dataset.c;save();go()});
+$('#stage').addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let b;
+  if(b=g('[data-say]')){say(b.dataset.say);return}
+  if(g('.lt')){const i=[...document.querySelectorAll('.lt')].indexOf(g('.lt'));if(L[i])say(L[i][2]);return}
+  if(g('#fc')){D.flip=!D.flip;$('#fc').classList.toggle('on',D.flip);return}
+  if(g('#again'))return cardAns(false);
+  if(g('#know'))return cardAns(true);
+  if(g('#rev')){S.rev=!S.rev;save();D.flip=false;return cards()}
+  if(b=g('.opt'))return quizAns(+b.dataset.o);
+  if(g('#next'))return S.mode==='quiz'?nextQ():(W.i++,W.res=null,W.val='',write());
+  if(g('#check'))return check();
+  if(g('#giveup')){W.val=$('#wi').value;W.res='bad';setLv(W.qs[W.i],0);say(W.qs[W.i].pl);return write()}
+  if(b=g('.key')){const i=$('#wi'),s=i.selectionStart??i.value.length,en=i.selectionEnd??s;i.value=i.value.slice(0,s)+b.dataset.k+i.value.slice(en);i.focus();i.setSelectionRange(s+1,s+1);W.val=i.value;return}
+  if(g('#restart'))return again&&again();
+  if(g('#nextcat')){const ids=C.map(c=>c.id);S.cat=ids[(ids.indexOf(S.cat)+1)%ids.length];save();return go()}
+});
+$('#stage').addEventListener('submit',e=>{e.preventDefault();if(W.res){W.i++;W.res=null;W.val='';write()}else check()});
+$('#stage').addEventListener('input',e=>{if(e.target.id==='wi')W.val=e.target.value});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(S.mode==='cards'&&$('#fc')){if(e.key===' '||(e.key==='Enter'&&e.target.id==='fc')){e.preventDefault();D.flip=!D.flip;$('#fc').classList.toggle('on',D.flip)}else if(e.key==='1')cardAns(false);else if(e.key==='2')cardAns(true)}
+  else if(S.mode==='quiz'&&Q.qs&&Q.i<Q.qs.length){if(/^[1-4]$/.test(e.key)&&Q.ans==null)quizAns(+e.key-1)}
+});
+let armed=false;
+$('#reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Wirklich? Nochmal tippen';setTimeout(()=>{armed=false;e.target.textContent='Fortschritt zurücksetzen'},3000);return}armed=false;e.target.textContent='Fortschritt zurücksetzen';S.xp=0;S.lv={};S.days=[];save();stats();go();toast('Fortschritt zurückgesetzt')});
+$('#note').textContent=`${ALL.length} Wörter in ${C.length} Kategorien für den Einstieg. Dein Fortschritt wird nur in diesem Browser gespeichert.`;
+stats();go();
+}
+</script>
+</body>
+</html>
